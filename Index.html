@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Аудит процессов строительной компании — проблема / решение</title>
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --panel:#ffffff;
+      --text:#1f2937;
+      --muted:#667085;
+      --line:#e5e7eb;
+      --dark:#111827;
+      --accent:#234f7a;
+      --accent2:#f3f6fb;
+      --green:#0f766e;
+      --red:#b42318;
+      --yellow:#a15c07;
+      --shadow:0 10px 30px rgba(15,23,42,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    a{color:inherit;text-decoration:none}
+    .app{display:grid;grid-template-columns:310px 1fr;min-height:100vh}
+    .side{
+      position:sticky;top:0;height:100vh;
+      background:#0f172a;color:#fff;padding:22px 18px;overflow:auto;
+      border-right:1px solid rgba(255,255,255,.1);
+    }
+    .brand{padding:10px 10px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:16px}
+    .brand .kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a9b4c7;margin-bottom:8px}
+    .brand h1{font-size:20px;line-height:1.2;margin:0 0 10px;font-weight:750}
+    .brand p{margin:0;color:#cbd5e1;font-size:13px}
+    .nav{display:flex;flex-direction:column;gap:6px}
+    .nav a{
+      display:block;padding:10px 12px;border-radius:12px;color:#d9e2f1;
+      font-size:14px;border:1px solid transparent;
+    }
+    .nav a:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
+    .content{padding:34px;max-width:1280px;width:100%;margin:0 auto}
+    .hero{
+      background:linear-gradient(135deg,#ffffff,#eef4fb);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:30px;
+      box-shadow:var(--shadow);
+      margin-bottom:24px;
+    }
+    .hero h2{margin:0 0 12px;font-size:32px;letter-spacing:-.03em;line-height:1.12;color:var(--dark)}
+    .hero p{margin:0;color:#475467;max-width:920px;font-size:16px}
+    .note{
+      margin-top:18px;padding:14px 16px;border-radius:14px;
+      background:#fff;border:1px solid #dbe6f3;color:#334155;
+      font-size:14px;
+    }
+    .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 0}
+    .metric{
+      background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;
+    }
+    .metric b{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+    .metric span{font-size:18px;font-weight:750;color:var(--dark)}
+    .section{
+      background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+      box-shadow:var(--shadow);padding:24px;margin:18px 0;
+      scroll-margin-top:22px;
+    }
+    .section h3{
+      margin:0 0 8px;font-size:24px;color:var(--dark);letter-spacing:-.02em;
+    }
+    .section .lead{margin:0 0 16px;color:var(--muted);font-size:15px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .box{
+      border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff;
+    }
+    .box h4{margin:0 0 10px;font-size:15px;color:#111827;display:flex;gap:8px;align-items:center}
+    .box p{margin:0;color:#475467;font-size:14px}
+    .box ul{margin:8px 0 0;padding-left:18px;color:#475467;font-size:14px}
+    .box li{margin:5px 0}
+    .problem{border-left:4px solid var(--red)}
+    .why{border-left:4px solid var(--yellow)}
+    .solution{border-left:4px solid var(--green)}
+    .effect{border-left:4px solid var(--accent)}
+    .pill{
+      display:inline-block;padding:4px 9px;border-radius:999px;
+      background:#eef4fb;color:#234f7a;font-size:12px;font-weight:700;margin:0 6px 6px 0;
+    }
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+    table{width:100%;border-collapse:collapse;background:#fff;min-width:760px}
+    th,td{padding:12px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:14px}
+    th{background:#f8fafc;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#667085}
+    tr:last-child td{border-bottom:none}
+    .compact td{font-size:13px}
+    .callout{
+      padding:16px;border:1px solid #dbe6f3;background:#f8fbff;border-radius:16px;margin:14px 0;color:#334155;
+    }
+    .callout b{color:#0f172a}
+    .steps{counter-reset:step}
+    .step{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;margin:12px 0}
+    .step:before{
+      counter-increment:step;content:counter(step);
+      width:34px;height:34px;border-radius:50%;background:#0f172a;color:white;
+      display:flex;align-items:center;justify-content:center;font-weight:700;
+    }
+    .topbar{
+      display:none;
+      position:sticky;top:0;z-index:10;background:#0f172a;color:white;
+      padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.12);
+    }
+    .mobile-nav{display:flex;overflow:auto;gap:8px;padding:8px 0}
+    .mobile-nav a{white-space:nowrap;padding:8px 10px;background:rgba(255,255,255,.1);border-radius:999px;color:#fff;font-size:13px}
+    @media (max-width: 980px){
+      .app{display:block}
+      .side{display:none}
+      .topbar{display:block}
+      .content{padding:16px}
+      .hero{padding:22px;border-radius:18px}
+      .hero h2{font-size:24px}
+      .summary-grid,.grid2,.grid3{grid-template-columns:1fr}
+      .section{padding:18px;margin:14px 0;scroll-margin-top:96px}
+      table{min-width:720px}
+    }
+    @media print{
+      .side,.topbar{display:none}
+      .app{display:block}
+      .content{max-width:none;padding:0}
+      .section,.hero{box-shadow:none;break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="font-weight:750">Аудит процессов строительной компании — проблема / решение</div>
+    <div class="mobile-nav">
+      <a href="#summary">Вывод</a>
+      <a href="#model">Модель</a>
+      <a href="#org">Оргструктура</a>
+      <a href="#tmc">ТМЦ</a>
+      <a href="#procurement">Закупки</a>
+      <a href="#contracts">Договоры</a>
+      <a href="#comms">Коммуникации</a>
+      <a href="#reporting">Отчеты</a>
+      <a href="#finance">Финансы</a>
+      <a href="#software">ПО</a>
+      <a href="#own">Своя система</a>
+      <a href="#steps">30 дней</a>
+    </div>
+  </div>
+
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <div class="kicker">Строительная компания</div>
+        <h1>Проблема → решение</h1>
+        <p>Пример управленческого аудита процессов и проектной модели</p>
+      </div>
+      <nav class="nav">
+        <a href="#summary">1. Короткий вывод</a>
+        <a href="#model">2. Проектная модель</a>
+        <a href="#org">3. Оргструктура</a>
+        <a href="#tmc">4. ТМЦ и склад</a>
+        <a href="#procurement">5. Закупки и текущая закупочная система</a>
+        <a href="#contracts">6. Договоры</a>
+        <a href="#comms">7. Коммуникации</a>
+        <a href="#reporting">8. Отчетность с объектов</a>
+        <a href="#finance">9. Финансовый контроль</a>
+        <a href="#software">10. Сравнение сервисов</a>
+        <a href="#own">11. Собственная система</a>
+        <a href="#steps">12. Первые 30 дней</a>
+        <a href="#effect">13. Ожидаемый эффект</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section class="hero" id="summary">
+        <h2>Аудит процессов строительной компании: проблема → решение</h2>
+        <p>
+          Формат: «проблема → почему мешает → решение».
+          Материал показывает типовые управленческие разрывы в строительной компании: проектное управление, ТМЦ, закупки, договоры, коммуникация, отчетность и финансы.
+        </p>
+        <div class="note">
+          <b>Ключевой вывод:</b> у компании может быть сформированная функциональная структура, но без проектной надстройки она не дает достаточной управляемости. 
+          Слабое место — не отсутствие отделов, а отсутствие единого проектного контура.
+          Нужна модель: <b>Директор проектов → Руководитель проекта → группа реализации</b>, где каждый проект имеет владельца результата, команду, договоры, ТМЦ, закупки, сроки и короткую отчетность.
+        </div>
+        <div class="summary-grid">
+          <div class="metric"><b>Главная управленческая проблема</b><span>нет единого владельца результата по проекту</span></div>
+          <div class="metric"><b>Главный операционный разрыв</b><span>ТМЦ, заявки и договоры не связаны в одну систему</span></div>
+          <div class="metric"><b>Первый шаг</b><span>закрепить проектные группы приказом</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="model">
+        <h3>1. Проектно-ориентированная модель</h3>
+        <div class="grid3">
+          <div class="box problem">
+            <h4>Проблема</h4>
+            <p>Итог проекта фактически замыкается на учредителя. РП есть, но по сути он больше руководитель строительства на объекте. Группа реализации не закреплена и подключается по мере необходимости.</p>
+          </div>
+          <div class="box why">
+            <h4>Почему мешает</h4>
+            <p>Когда появляется срочная задача, ее спускают тому, кто свободен. Ответственность размывается. Нет постоянной команды проекта, которая видит сроки, деньги, договоры, закупки и ТМЦ.</p>
+          </div>
+          <div class="box solution">
+            <h4>Решение</h4>
+            <p>Ввести проектный контур: <b>Директор проектов → РП → группа реализации</b>. Группу реализации закреплять внутренним приказом по каждому проекту.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <b>Суть:</b> функциональные отделы остаются. Меняется не структура компании, а способ управления проектом.
+          Проект получает владельца, команду и понятные правила взаимодействия с отделами.
+        </div>
+      </section>
+
+      <section class="section" id="org">
+        <h3>2. Оргструктура: не ломать, а встроить проектный контур</h3>
+        <div class="grid2">
+          <div class="box problem">
+            <h4>Проблема</h4>
+            <ul>
+              <li>Структура есть, но проектная модель не выражена.</li>
+              <li>Реестр проектов есть, но не работает как управленческая карточка проекта.</li>
+              <li>Люди подключаются к задачам в моменте.</li>
+            </ul>
+          </div>
+          <div class="box solution">
+            <h4>Предложенное решение</h4>
+            <ul>
+              <li>Оставить функциональную структуру.</li>
+              <li>Поверх нее создать проектную надстройку.</li>
+              <li>Для каждого проекта — РП и группа реализации приказом.</li>
+              <li>В карточке проекта видеть сроки, ТМЦ, закупки, договоры, бюджет, статус.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top:14px">
+          <table class="compact">
+            <thead>
+              <tr><th>Уровень</th><th>Роль</th><th>Что должно быть закреплено</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Директор проектов</td><td>Портфель проектов, приоритеты, контроль отклонений, эскалация</td></tr>
+              <tr><td>2</td><td>Руководитель проекта</td><td>Единый владелец проекта: сроки, закупки, договоры, ТМЦ, отчетность</td></tr>
+              <tr><td>3</td><td>Группа реализации</td><td>Прораб/рук. строительства, ПТО на объекте, снабжение, финансы, договорной блок, склад</td></tr>
+              <tr><td>4</td><td>Функциональные отделы</td><td>Сервис для проектов и контроль своей зоны</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="tmc">
+        <h3>3. ТМЦ, склад и остатки на объектах</h3>
+        <div class="grid3">
+          <div class="box problem">
+            <h4>Проблема</h4>
+            <ul>
+              <li>За остатки фактически никто не отвечает.</li>
+              <li>Кладовщик есть, но общей картины по остаткам нет.</li>
+              <li>Нет понимания, что на складе, что на объекте.</li>
+              <li>Материалы не списываются системно.</li>
+              <li>Повторные закупки уже были.</li>
+            </ul>
+          </div>
+          <div class="box why">
+            <h4>Почему мешает</h4>
+            <ul>
+              <li>Нельзя понять реальный запас.</li>
+              <li>Нельзя контролировать потери и остатки.</li>
+              <li>Материалы могут закупаться повторно.</li>
+              <li>Фактическая себестоимость проекта искажается.</li>
+            </ul>
+          </div>
+          <div class="box solution">
+            <h4>Решение</h4>
+            <ul>
+              <li>Создать единый реестр ТМЦ по складу и объектам.</li>
+              <li>Ввести приемку, выдачу, возврат и списание через систему.</li>
+              <li>Назначить ответственных за подтверждение использования.</li>
+              <li>Связать ТМЦ с заявками и проектом.</li>
+              <li>Отдельные стабильные направления не перегружать на первом этапе.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="box effect" style="margin-top:14px">
+          <h4>Эффект</h4>
+          <p>Станет видно, что закуплено, где лежит, кто получил, что использовано и что осталось. Это снизит повторные закупки и даст реальную картину по материалам.</p>
+        </div>
+      </section>
+
+      <section class="section" id="procurement">
+        <h3>4. Закупки и текущая закупочная система</h3>
+        <div class="grid3">
+          <div class="box problem">
+            <h4>Проблема</h4>
+            <ul>
+              <li>Заявку сейчас создает РП.</li>
+              <li>Нет регламента, обучения и закрепленных ответственных.</li>
+              <li>Комплектовочная ведомость есть, но она «кривая».</li>
+              <li>Статусы в текущей закупочной системы есть, но это не решает системность.</li>
+              <li>Заявки часто отрабатываются по звонку.</li>
+            </ul>
+          </div>
+          <div class="box why">
+            <h4>Почему мешает</h4>
+            <ul>
+              <li>Нет понятного источника потребности.</li>
+              <li>Снабжение не видит приоритет по графику работ.</li>
+              <li>Заявка не связана с договором поставщика.</li>
+              <li>Не ясно, кто контролирует закупку именно того, что нужно проекту.</li>
+            </ul>
+          </div>
+          <div class="box solution">
+            <h4>Решение</h4>
+            <ul>
+              <li>Не развивать текущую закупочную систему как основной контур из-за стоимости.</li>
+              <li>Перенести закупочный процесс в Сметтер / Битрикс / собственную систему.</li>
+              <li>Определить роли: прораб/рук. строительства или ПТО на объекте формирует потребность; РП утверждает; снабжение закупает; склад принимает.</li>
+              <li>Сделать комплектовочную ведомость обязательной.</li>
+              <li>Связать заявку с бюджетом, договором, сроком поставки и проектом.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">
+          <b>Важно:</b> проблема не в скорости обработки заявок. По факту заявки часто отрабатываются быстро. Проблема в том, что процесс держится на звонках и ручном контроле, а не на прозрачном маршруте.
+        </div>
+      </section>
+
+      <section class="section" id="contracts">
+        <h3>5. Договоры и доступ проектной группы</h3>
+        <div class="grid3">
+          <div class="box problem">
+            <h4>Проблема</h4>
+            <ul>
+              <li>Доступ к договорам есть у юристов и ограниченного круга лиц.</li>
+              <li>РП не видит договор с заказчиком, если сам где-то его не найдет.</li>
+              <li>РП не видит договоры с подрядчиками и поставщиками.</li>
+              <li>Сроки поставки, условия оплаты и обязательства никто системно не контролирует.</li>
+            </ul>
+          </div>
+          <div class="box why">
+            <h4>Почему мешает</h4>
+            <ul>
+              <li>Проект планирует работы без полной договорной картины.</li>
+              <li>Не видно сроков поставки и спецификаций.</li>
+              <li>Не видно ответственности подрядчиков.</li>
+              <li>Риски по срокам и оплатам выявляются поздно.</li>
+            </ul>
+          </div>
+          <div class="box solution">
+            <h4>Решение</h4>
+            <ul>
+              <li>Сделать карточку договора в карточке проекта.</li>
+              <li>Дать проектной группе полный регламентированный доступ к договорам по своему проекту.</li>
+              <li>В карточке договора показывать сумму, сроки, спецификацию, поставку, аванс, ответственность, закрывающие документы.</li>
+              <li>Связать договор с заявками и графиком работ.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="comms">
+        <h3>6. Документооборот и коммуникации</h3>
+        <div class="grid3">
+          <div class="box problem">
+            <h4>Проблема</h4>
+            <ul>
+              <li>Основная коммуникация идет через звонки.</li>
+              <li>Общий контур общения отсутствует.</li>
+              <li>Поручения, договоренности, файлы и сроки теряются.</li>
+              <li>Приходится искать информацию самому в разных местах.</li>
+            </ul>
+          </div>
+          <div class="box why">
+            <h4>Почему мешает</h4>
+            <ul>
+              <li>Нет цифрового следа решения.</li>
+              <li>Нельзя быстро проверить, кто и что согласовал.</li>
+              <li>Задачи не закреплены за ответственными.</li>
+              <li>Повторяются одни и те же вопросы.</li>
+            </ul>
+          </div>
+          <div class="box solution">
+            <h4>Решение</h4>
+            <ul>
+              <li>Закрепить правило: официальное — почта/СЭД, рабочее — Битрикс или единая система.</li>
+              <li>Каждый проект должен иметь проектную папку и карточку проекта.</li>
+              <li>Владелец проектной папки — РП или администратор проекта.</li>
+              <li>Критичные решения фиксировать письменно.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="box effect" style="margin-top:14px">
+          <h4>Эффект</h4>
+          <p>Руководитель проекта и участники будут видеть единый контур задач, документов, статусов и решений. Снизится зависимость от звонков и личной памяти сотрудников.</p>
+        </div>
+      </section>
+
+      <section class="section" id="reporting">
+        <h3>7. Отчетность с объектов</h3>
+        <div class="grid3">
+          <div class="box problem">
+            <h4>Проблема</h4>
+            <ul>
+              <li>Ежедневных отчетов с объектов нет.</li>
+              <li>Еженедельный отчет по проекту не виден.</li>
+              <li>Факт работ никто системно не собирает.</li>
+              <li>Процент выполнения никто не подтверждает.</li>
+            </ul>
+          </div>
+          <div class="box why">
+            <h4>Почему мешает</h4>
+            <ul>
+              <li>Руководство не видит реальную картину на объекте.</li>
+              <li>Проблемы всплывают поздно.</li>
+              <li>Нельзя сравнить план и факт.</li>
+              <li>Нет доказательной базы по людям, технике, объемам и фото.</li>
+            </ul>
+          </div>
+          <div class="box solution">
+            <h4>Решение</h4>
+            <ul>
+              <li>Ввести короткий единый отчет по всем проектам.</li>
+              <li>Обязательные поля: люди, техника, объемы, фото, проблемы.</li>
+              <li>Отчет должен быть коротким, но четким.</li>
+              <li>Факт работ подтверждает РП или назначенный ответственный.</li>
+              <li>Отчет должен попадать в карточку проекта.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="finance">
+        <h3>8. Финансирование и финансовый контроль</h3>
+        <div class="grid3">
+          <div class="box problem">
+            <h4>Проблема</h4>
+            <ul>
+              <li>Непонятно, как считается рентабельность проекта.</li>
+              <li>Утвержденного бюджета до старта проекта, как правило, нет.</li>
+              <li>Разбивка бюджета по статьям есть не везде.</li>
+              <li>Факт почти не считается.</li>
+              <li>РП не видит финансовый результат своего проекта.</li>
+              <li>Заявки не проверяются на лимит бюджета.</li>
+            </ul>
+          </div>
+          <div class="box why">
+            <h4>Почему мешает</h4>
+            <ul>
+              <li>Нельзя понять реальную маржу проекта в процессе.</li>
+              <li>Заявки живут отдельно от бюджета.</li>
+              <li>Руководитель проекта не может управлять экономикой проекта.</li>
+              <li>Перерасход становится понятен слишком поздно.</li>
+            </ul>
+          </div>
+          <div class="box solution">
+            <h4>Решение</h4>
+            <ul>
+              <li>Проработать финансовый контур совместно с финансовым блоком.</li>
+              <li>Для каждого проекта зафиксировать бюджет до старта.</li>
+              <li>Ввести статьи: материалы, техника, ФОТ, субподряд, логистика, прочие.</li>
+              <li>Заявки сверять с бюджетом и лимитами.</li>
+              <li>РП должен видеть план/факт и прогноз по своему проекту.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">
+          <b>Подача блока:</b> это не критика финансового отдела. Это вопрос связки финансового учета с проектным управлением, чтобы РП и руководство видели экономику проекта вовремя.
+        </div>
+      </section>
+
+      <section class="section" id="software">
+        <h3>9. ПО и сравнение сервисов</h3>
+        <div class="grid2">
+          <div class="box problem">
+            <h4>Проблема</h4>
+            <ul>
+              <li>Системы не связаны между собой.</li>
+              <li>1С находится в бухгалтерском контуре.</li>
+              <li>текущая закупочная система закрывает только заявки и статусы.</li>
+              <li>Нет единого пространства для задач, ТМЦ, договоров и отчетов.</li>
+            </ul>
+          </div>
+          <div class="box solution">
+            <h4>Решение</h4>
+            <ul>
+              <li>Первым закрывать задачи и рабочий контур.</li>
+              <li>Потом последовательно подключать ТМЦ, закупки, договоры, финконтроль и отчеты.</li>
+              <li>Система должна быть доступна не только офису, но и прорабам/мастерам с телефона.</li>
+              <li>Параллельно держать идею собственной системы как стратегический вариант.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h4 style="margin:22px 0 10px">Сравнение сервисов</h4>
+        <div class="table-wrap">
+          <table class="compact">
+            <thead>
+              <tr><th>Параметр</th><th>Gectaro</th><th>Сметтер</th><th>Exon</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Целевая аудитория</td><td>малые / средние / крупные стройкомпании</td><td>ИП, малые и средние подрядчики</td><td>девелоперы, генподряд, госзаказ</td></tr>
+              <tr><td>Заявки из сметы</td><td>да, автоматически</td><td>базово</td><td>через Exon.ERP</td></tr>
+              <tr><td>Складской учет</td><td>сильная сторона</td><td>базово</td><td>через Exon.ERP</td></tr>
+              <tr><td>Задачи / контроль работ</td><td>есть</td><td>есть</td><td>есть</td></tr>
+              <tr><td>Мобильная работа</td><td>есть</td><td>есть</td><td>есть</td></tr>
+              <tr><td>Документы / акты</td><td>есть</td><td>есть</td><td>сильный контур</td></tr>
+              <tr><td>Масштабирование</td><td>среднее/высокое</td><td>среднее</td><td>высокое</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4 style="margin:22px 0 10px">Стоимость по ранее подготовленному сравнению</h4>
+        <div class="table-wrap">
+          <table class="compact">
+            <thead>
+              <tr><th>Сервис</th><th>Тариф / модель</th><th>Ориентир стоимости</th><th>Комментарий</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Gectaro</td><td>стартовый / бизнес / корпоративный</td><td>384 000 – 1 200 000 ₽ / год на 20 пользователей</td><td>Сильнее для учета и управления строительными процессами</td></tr>
+              <tr><td>Сметтер</td><td>Team / Business</td><td>115 200 – 288 000 ₽ / год на 20 пользователей</td><td>Быстрее проверить как пилот</td></tr>
+              <tr><td>Exon</td><td>за объект</td><td>около 500 000 ₽ / объект</td><td>Сильнее для крупного контура, но тяжелее как быстрый старт</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>Вывод по ПО:</b> текущую закупочную систему как основной контур не развивать. Быстрее проверить Сметтер / Битрикс24 / Gectaro на пилоте. Собственную систему рассматривать как отдельный стратегический трек.
+        </div>
+      </section>
+
+      <section class="section" id="own">
+        <h3>10. Собственная единая система</h3>
+        <div class="grid3">
+          <div class="box problem">
+            <h4>Проблема</h4>
+            <p>Готовые сервисы закрывают часть задач, но могут не лечь точно на внутреннюю логику компании: проектная модель, ТМЦ, договоры, заявки, финансы и отчеты.</p>
+          </div>
+          <div class="box why">
+            <h4>Почему мешает</h4>
+            <p>Если внедрить готовое ПО без описания процессов, компания получит еще одну систему, а не управляемость.</p>
+          </div>
+          <div class="box solution">
+            <h4>Решение</h4>
+            <p>Сначала описать процессы. Затем решить: готовое ПО, связка сервисов или собственная система. Собственную систему строить поэтапно.</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top:14px">
+          <table class="compact">
+            <thead>
+              <tr><th>Модуль</th><th>Что должен закрывать</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Карточка проекта</td><td>РП, команда, сроки, статус, бюджет, договоры, ТМЦ, закупки</td></tr>
+              <tr><td>Задачи</td><td>Постановка, ответственный, срок, статус, история</td></tr>
+              <tr><td>ТМЦ</td><td>Склад, объект, остатки, выдача, возврат, списание</td></tr>
+              <tr><td>Закупки</td><td>Комплектовочная ведомость, заявка, согласование, закупка, поставка</td></tr>
+              <tr><td>Договоры</td><td>Доступ, сроки, спецификации, условия, ответственность</td></tr>
+              <tr><td>Финансы</td><td>Бюджет, план/факт, лимиты, прогноз, заявки</td></tr>
+              <tr><td>Отчетность</td><td>Люди, техника, объемы, фото, проблемы, статус</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="steps">
+        <h3>11. Первые шаги на 30 дней</h3>
+        <div class="steps">
+          <div class="step"><div><b>Утвердить проектный контур.</b><br><span class="muted">Директор проектов → РП → группа реализации. Группы закреплять приказом.</span></div></div>
+          <div class="step"><div><b>Определить состав карточки проекта.</b><br>Сроки, бюджет, РП, команда, договоры, ТМЦ, заявки, статус, проблемы.</div></div>
+          <div class="step"><div><b>Собрать реестр договоров по проектам.</b><br>Дать проектной группе доступ к договорам, спецификациям и срокам.</div></div>
+          <div class="step"><div><b>Ввести короткий отчет с объекта.</b><br>Люди, техника, объемы, фото, проблемы. Формат один для всех проектов.</div></div>
+          <div class="step"><div><b>Описать процесс закупки.</b><br>Кто формирует комплектовочную ведомость, кто утверждает, кто закупает, кто принимает.</div></div>
+          <div class="step"><div><b>Сделать базовый реестр ТМЦ.</b><br>Склад, объект, остаток, ответственный, статус.</div></div>
+          <div class="step"><div><b>Определить единый канал коммуникации.</b><br>Официальное — почта/СЭД. Рабочее — Битрикс или единая система.</div></div>
+          <div class="step"><div><b>Обсудить финансовый контур с финансовым блоком.</b><br>Бюджет, лимиты, заявки, план/факт, доступ РП к цифрам.</div></div>
+          <div class="step"><div><b>Выбрать пилот ПО.</b><br>Сметтер / Gectaro / Битрикс24. текущую закупочную систему не развивать как основной контур.</div></div>
+        </div>
+      </section>
+
+      <section class="section" id="effect">
+        <h3>12. Ожидаемый эффект</h3>
+        <div class="grid3">
+          <div class="box effect">
+            <h4>Управляемость</h4>
+            <ul>
+              <li>Понятно, кто отвечает за проект.</li>
+              <li>Группа реализации закреплена.</li>
+              <li>Задачи не теряются между отделами.</li>
+            </ul>
+          </div>
+          <div class="box effect">
+            <h4>Деньги и ТМЦ</h4>
+            <ul>
+              <li>Видно, что закуплено и где лежит.</li>
+              <li>Заявки связаны с бюджетом.</li>
+              <li>Меньше повторных закупок.</li>
+            </ul>
+          </div>
+          <div class="box effect">
+            <h4>Сроки и отчетность</h4>
+            <ul>
+              <li>Есть короткий факт по объектам.</li>
+              <li>Проблемы видны раньше.</li>
+              <li>Руководство получает понятную картину.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">
+          <b>Итоговая мысль:</b> радикальная перестройка структуры не требуется. Нужна проектная надстройка, единый цифровой след и ответственность по каждому проекту.
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
